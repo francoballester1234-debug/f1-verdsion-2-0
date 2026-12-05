@@ -427,14 +427,16 @@ async function manual(d,nom,q){const a='F1 · avisó '+q;try{if(!on||!sb)return;
 window.SYNC={push,down,pend,claim,ask,sol,solId,cancel,manual};
 const err=t=>{$('lge').textContent=t};
 async function enter(){lg.classList.add('hide');on=1;net(1);try{await lp()}catch(e){}await doPush();pull()}
+const isEnc=u=>!!u&&u.app_metadata&&u.app_metadata.rol=='encargado';
 async function login(){err('');const u=norm($('lgu').value),p=$('lgp').value;if(!u||!p)return err('Escribí usuario y contraseña.');
  if(!sb)return err('Sin conexión. Probá de nuevo.');
- const{error}=await sb.auth.signInWithPassword({email:u+DOM,password:p});
+ const{data:d,error}=await sb.auth.signInWithPassword({email:u+DOM,password:p});
  if(error)return err(/fetch|network/i.test(error.message)?'Sin conexión. Probá de nuevo.':'Usuario o contraseña incorrectos. ('+error.message+')');
+ if(isEnc(d.user)){await sb.auth.signOut();return err('Este usuario es de encargado. Entrá por el panel del encargado.')}
  $('lgp').value='';enter()}
 $('lgb').onclick=login;$('lgu').onkeydown=e=>{if(e.key=='Enter')$('lgp').focus()};$('lgp').onkeydown=e=>{if(e.key=='Enter')login()};
 $('lo').onclick=async()=>{on=0;try{await sb.auth.signOut()}catch(e){}lg.classList.remove('hide');$('lgp').value=''};
-if(sb)sb.auth.getSession().then(({data})=>{if(data&&data.session)enter()});;
+if(sb)sb.auth.getSession().then(async({data})=>{if(!data||!data.session)return;if(isEnc(data.session.user)){await sb.auth.signOut();return}enter()});;
 setInterval(pull,4000);addEventListener('online',()=>{push();pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 })();
 </script>
