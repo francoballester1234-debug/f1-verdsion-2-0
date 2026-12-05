@@ -79,7 +79,7 @@ label.l{display:block;font-size:12px;color:var(--mu);margin:2px 2px 6px;letter-s
 .pt{flex:1;min-width:0}.pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}.pt span{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
 .pq{flex:0 0 40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--no);font-size:16px;padding:0}.pq:active{background:rgba(255,92,108,.14);border-color:var(--no)}
 .pe{text-align:center;padding:26px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
-</style></head><body><div class="app">
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="F1"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body><div class="app">
 <div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="brand">F1</div><button class="lo" id="lo">Salir</button><span class="mu" id="st"></span></div><div class="date" id="hoy"></div></div>
 <div class="hero"><small>ADENTRO AHORA</small><div class="n" id="k3">0</div><div class="s"><div><b id="k1">0</b>Ingresos</div><div><b id="k2">0</b>Egresos</div><div><b id="k4">0</b>Autorizados</div></div></div>
 
@@ -374,7 +374,7 @@ setInterval(()=>{if(S.day!==today())render()},20000);
 
 </script>
 <script>
-const SUPA_URL='https://mqjfaaotnptonrdperds.supabase.co',SUPA_KEY='sb_publishable_WzEG5gBzBeYDMMMC17nSqg_DEaXbvF_',DOM='@f1.app';
+const SUPA_URL='https://gszakakjygktkyjtaysn.supabase.co',SUPA_KEY='sb_publishable_EG8VN2fHXmyBcRiB43dkjQ_C_59DBxn',DOM='@f1.app';
 (function(){
 const lg=$('lg'),ok=/^https:\/\//.test(SUPA_URL)&&!/^PEGAR/.test(SUPA_KEY),sb=ok&&window.supabase?supabase.createClient(SUPA_URL,SUPA_KEY):null;
 let on=0,timer=0,busyP=0,again=0,since={r:'',p:'',l:'',b:''},sday='';const SYN={p:{},l:{},b:{}},PV=new Map();
@@ -438,4 +438,4 @@ if(sb)sb.auth.getSession().then(({data})=>{if(data&&data.session)enter()});;
 setInterval(pull,4000);addEventListener('online',()=>{push();pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 })();
 </script>
-</body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

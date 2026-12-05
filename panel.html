@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>F1</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#000;--card:#0e0e11;--c2:#17171c;--bd:#25252c;--tx:#f5f5f7;--mu:#8b8b97;--gd:#d8b45f;--gd2:#a8843a;--ok:#2ecc8f;--no:#ff5c6c;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.app{max-width:760px;margin:auto;padding:16px 14px 110px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
+.brand{font-weight:800;font-size:22px;letter-spacing:3px;background:linear-gradient(135deg,#f3dc9a,var(--gd2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font-size:11px;letter-spacing:2px;margin-left:8px}
+.me{color:var(--mu);font-size:13px;text-align:right}.me b{color:var(--tx);display:block}
+.hero{background:linear-gradient(145deg,#1d1d23,#0a0a0c 60%);border:1px solid var(--bd);border-radius:24px;padding:20px;margin-bottom:14px}
+.hero small{color:var(--mu);letter-spacing:2px;font-size:11px}.hero .n{font-size:56px;font-weight:300;line-height:1.05}
+.hero .s{display:flex;gap:22px;margin-top:10px;font-size:13px;color:var(--mu)}.hero .s b{color:var(--tx);font-size:17px;display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(14,14,17,.97);border:1px solid var(--bd);border-bottom:0;border-radius:22px 22px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+.tabs button{background:transparent;color:var(--mu);border:0;border-radius:13px;padding:10px 0;font:600 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button i{font-style:normal;font-size:19px}.tabs button.on{background:var(--c2);color:var(--gd)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);font-weight:600}
+input,textarea,select{width:100%;background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:14px;font:inherit;margin-bottom:10px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--gd)}
+label.l{display:block;font-size:12px;color:var(--mu);margin:2px 2px 6px}
+button.p,button.s{width:100%;border:0;border-radius:16px;padding:16px;font:700 16px system-ui}
+button.p{background:linear-gradient(135deg,#f3dc9a,var(--gd2));color:#1a1405}
+button.s{background:var(--c2);color:var(--tx);border:1px solid var(--bd);padding:13px;font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{background:var(--c2);color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font:600 14px system-ui}
+.chips button.on{border-color:var(--gd);color:var(--gd);background:#24200f}
+.msg{border-radius:14px;padding:13px 14px;font-weight:600;margin-top:12px}.msg:empty{display:none}
+.msg.ok{background:rgba(46,204,143,.14);color:var(--ok);border:1px solid var(--ok)}.msg.no{background:rgba(255,92,108,.14);color:var(--no);border:1px solid var(--no)}
+.it{background:var(--c2);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-top:10px}
+.it .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.it b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it span.l2{display:block;color:var(--mu);font-size:13px;margin-top:2px}.it .au{color:var(--gd)}
+.bd{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.bd.in{background:rgba(46,204,143,.16);color:var(--ok)}.bd.out{background:rgba(139,139,151,.16);color:var(--mu)}.bd.no{background:rgba(255,92,108,.16);color:var(--no)}
+.x{border:1px solid var(--bd);background:transparent;color:var(--no);border-radius:12px;width:38px;height:38px;font-size:15px;flex:0 0 38px}
+.mu{color:var(--mu);font-size:13px}.hide{display:none!important}.empty{text-align:center;color:var(--mu);padding:22px 0}
+details.mas{margin:4px 0 12px}details.mas summary{color:var(--gd);font-weight:600;font-size:14px;cursor:pointer}details.mas textarea{margin:8px 0 0}
+.warn{background:rgba(216,180,95,.12);border:1px solid var(--gd);color:var(--gd);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+#lg{position:fixed;inset:0;background:#000;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}.lgc{width:100%;max-width:360px}
+@media(min-width:760px){.tabs{bottom:12px;border-radius:22px;border-bottom:1px solid var(--bd)}}
+</style><link rel="manifest" href="manifest-panel.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="F1"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
+<div id="lg"><div class="lgc"><div class="brand" style="text-align:center;font-size:34px">F1</div><p class="mu" style="text-align:center;margin:4px 0 18px">Autorizaciones y control</p>
+
+<input id="lu" placeholder="Usuario" autocomplete="username" autocapitalize="none"><input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password">
+<div class="msg no" id="le"></div><button class="p" id="lb" style="margin-top:12px">ENTRAR</button></div></div>
+<div class="app">
+<div class="top"><div class="brand">F1</div><div class="me"><b id="who"></b><a id="out" style="color:var(--no);cursor:pointer">Salir</a></div></div>
+<div class="warn hide" id="warn">Falta crear el registro de autorizaciones: ejecutá panel-setup.sql en Supabase.</div>
+
+<section id="t0">
+ <div class="card hide" id="sq"><h2>Solicitudes de ingreso</h2><div id="sl"></div></div>
+ <div class="hero"><small id="tl">TURNO</small><div class="n" id="k0">0</div><small>ADENTRO AHORA</small><div class="s"><div><b id="k1">0</b>Ingresos</div><div><b id="k2">0</b>Egresos</div><div><b id="k3">0</b>Autorizados</div></div></div>
+ <div class="card"><h2>Adentro ahora</h2><div id="ad"></div></div>
+</section>
+
+<section id="t1" class="hide">
+ <div class="card"><h2>Autorizar personas</h2>
+  <label class="l">Nombre y apellido</label><input id="an" placeholder="Ej: JUAN PEREZ" autocomplete="off" style="text-transform:uppercase">
+  <label class="l">DNI (opcional: si no lo tenés, lo completa portería)</label><input id="ad1" inputmode="numeric" placeholder="12345678" autocomplete="off">
+  <label class="l">¿Para qué turnos?</label><div class="chips" id="sc"></div>
+  <details class="mas"><summary>Cargar varios de una vez</summary><textarea id="at" rows="4" placeholder="12345678, JUAN PEREZ&#10;23456789, ANA GOMEZ"></textarea></details>
+  <button class="p" id="ago">✔ Autorizar</button><div class="msg" id="am"></div></div>
+ <div class="card"><h2>Autorizados vigentes</h2>
+  <select id="vs"></select><div id="al"></div></div>
+</section>
+
+<section id="t2" class="hide">
+ <div class="card"><h2>Ingresos y egresos</h2>
+  <input id="mq" placeholder="🔍 Nombre, DNI o patente" autocomplete="off">
+  <div class="row"><div><label class="l">Desde</label><input type="date" id="d1"></div><div><label class="l">Hasta</label><input type="date" id="d2"></div></div>
+  <div class="chips" id="ec"><button data-v="" class="on">Todos</button><button data-v="in">Adentro</button><button data-v="out">Ya salieron</button></div>
+  <div id="ml"></div><button class="s hide" id="mm" style="margin-top:12px">Cargar más</button></div>
+</section>
+
+<section id="t3" class="hide">
+ <div class="card"><h2>Registro de autorizaciones</h2>
+  <input id="hq" placeholder="🔍 Nombre, DNI o quién autorizó" autocomplete="off">
+  <div class="chips" id="hc"><button data-v="" class="on">Todas</button><button data-v="autorizo">Autorizó</button><button data-v="quito">Quitó</button><button data-v="rechazo">No autorizó</button></div>
+  <div id="hl"></div></div>
+</section>
+</div>
+<div class="tabs" id="tabs"><button data-t="t0" class="on"><i>📊</i>Panel</button><button data-t="t1"><i>✔</i>Autorizar</button><button data-t="t2"><i>🗂</i>Movimientos</button><button data-t="t3"><i>🧾</i>Registro</button></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SU='https://gszakakjygktkyjtaysn.supabase.co',SK='sb_publishable_EG8VN2fHXmyBcRiB43dkjQ_C_59DBxn',DOM='@f1.app',sb=supabase.createClient(SU,SK);
+const shiftStart=t=>{const x=new Date(t),h=x.getHours();x.setMinutes(0,0,0);if(h>=19)x.setHours(19);else if(h>=7)x.setHours(7);else{x.setDate(x.getDate()-1);x.setHours(19)}return x};
+const sid=x=>x.toLocaleDateString('sv')+(x.getHours()==7?'-D':'-N');
+const today=()=>sid(shiftStart(Date.now()));
+const startOf=id=>new Date(id.slice(0,10)+'T'+(id.endsWith('D')?'07':'19')+':00:00');
+const f2=x=>x.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
+const label=id=>{const a=startOf(id);return(id.endsWith('D')?'☀ Diurno ':'🌙 Nocturno ')+f2(a)};
+const diaTxt=id=>(id.endsWith('D')?'☀ ':'🌙 ')+id.slice(0,10).split('-').reverse().join('/');
+const shifts=()=>{const s=shiftStart(Date.now()).getTime();return[0,1,2,3,4,5].map(i=>sid(new Date(s+i*432e5)))};
+const when=t=>new Date(t).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const norm=u=>u.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+let J='',tab='t0',sel=new Set([today()]),MV=[],mp=0,AU=[],est='',hf='',busy=0;
+const show=(id,t,ok)=>{const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'no')};
+const chipsOn=(box,v)=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+async function login(){$('le').textContent='';try{ac=new(window.AudioContext||window.webkitAudioContext)();Notification.requestPermission()}catch(e){}const u=norm($('lu').value),p=$('lp').value;if(!u||!p)return $('le').textContent='Escribí usuario y contraseña.';
+ const{error}=await sb.auth.signInWithPassword({email:u+DOM,password:p});if(error)return $('le').textContent='Usuario o contraseña incorrectos.';$('lp').value='';enter(u)}
+function enter(u){J=u.charAt(0).toUpperCase()+u.slice(1);$('lg').classList.add('hide');$('who').textContent=J;buildShifts();checkSetup();go('t0')}
+$('lb').onclick=login;$('lu').onkeydown=e=>{if(e.key=='Enter')$('lp').focus()};$('lp').onkeydown=e=>{if(e.key=='Enter')login()};
+$('out').onclick=async()=>{await sb.auth.signOut();J='';$('lg').classList.remove('hide')};
+sb.auth.getSession().then(({data})=>{if(data&&data.session)enter(data.session.user.email.split('@')[0])});
+async function checkSetup(){const{error}=await sb.from('autorizaciones').select('id').limit(1);$('warn').classList.toggle('hide',!error)}
+function go(t){tab=t;['t0','t1','t2','t3'].forEach(x=>$(x).classList.toggle('hide',x!=t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));refresh(true)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function refresh(f){if(!J)return;if(tab=='t0')panel();if(tab=='t1')vlist();if(tab=='t2'&&f)mov(true);if(tab=='t3')hist()}
+setInterval(()=>{if(!document.hidden)refresh(false)},6000);setInterval(sols,3000);
+async function panel(){const d=today();$('tl').textContent=label(d).toUpperCase();
+ const[{data:r},{count:a},{count:b}]=await Promise.all([sb.from('registros').select('*').eq('dia',d).order('t'),sb.from('lista').select('dni',{count:'exact',head:true}).eq('dia',d).eq('activo',true),sb.from('permanentes').select('dni',{count:'exact',head:true}).eq('activo',true)]);
+ const rows=r||[],in_=rows.filter(x=>!x.sal);$('k0').textContent=in_.length;$('k1').textContent=rows.length;$('k2').textContent=rows.length-in_.length;$('k3').textContent=(a||0)+(b||0);
+ $('ad').innerHTML=in_.length?in_.map(x=>`<div class="it"><div class="h"><b>${esc(x.nom)}</b><span class="bd in">${esc(x.ing)}</span></div><span class="l2">DNI ${esc(x.dni)}${x.tipo?' · '+esc(x.tipo):''}${x.act?' · '+esc(x.act):''}${x.pat&&x.pat!='PEATON'?' · '+esc(x.pat):''}</span></div>`).join(''):'<div class="empty">No hay nadie adentro.</div>'}
+function buildShifts(){const s=shifts();$('sc').innerHTML=s.map(i=>`<button data-v="${i}" class="${sel.has(i)?'on':''}">${label(i)}</button>`).join('')+`<button data-v="perm" class="${sel.has('perm')?'on':''}">🏠 Siempre</button>`;
+ $('vs').innerHTML=s.map(i=>`<option value="${i}">${label(i)}</option>`).join('')+'<option value="perm">🏠 Propietarios (siempre)</option>'}
+$('sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);b.classList.toggle('on')};
+$('vs').onchange=vlist;
+async function upx(tb,rows,k){let r=await sb.from(tb).upsert(rows,k?{onConflict:k}:undefined);if(r.error&&/autorizo/.test(r.error.message)){r=await sb.from(tb).upsert(rows.map(x=>{const y={...x};delete y.autorizo;return y}),k?{onConflict:k}:undefined)}if(r.error)throw r.error}
+const lg=async rows=>{try{await sb.from('autorizaciones').insert(rows)}catch(e){}};
+function people(){let t=$('at').value;const d=$('ad1').value.replace(/\D/g,''),n=$('an').value.trim();if(d)t=d+', '+n+'\n'+t;const o=[];t.split(/\r?\n/).forEach(l=>{l=l.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');const m=l.match(/(^|\D)(\d{7,8})(?!\d)/);if(!m)return;const dni=m[2],nom=l.replace(dni,' ').replace(/["';,\t|]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();o.push({dni,nom:nom||'SIN NOMBRE'})});if(!d&&n)o.push({dni:'',nom:n.toUpperCase()});return o}
+$('ago').onclick=async()=>{if(busy)return;const p=people();if(!p.length||($('ad1').value&&$('ad1').value.replace(/\D/g,'').length<7))return show('am','Escribí un nombre o un DNI válido (7 u 8 números).',0);if(!sel.size)return show('am','Elegí al menos un turno.',0);busy=1;
+ try{const log=[],f=new Date().toLocaleDateString('es-AR');
+  for(const k of sel){const perm=k=='perm',w=p.filter(x=>x.dni),n=p.filter(x=>!x.dni);
+   if(w.length){if(perm)await upx('permanentes',w.map(x=>({dni:x.dni,nom:x.nom,fecha:f,activo:true,autorizo:J})),'dni');else await upx('lista',w.map(x=>({dia:k,dni:x.dni,nom:x.nom,activo:true,autorizo:J})),'dia,dni')}
+   if(n.length){const{error}=await sb.from('pendientes').insert(n.map(x=>({dia:perm?null:k,tipo:perm?'perm':'dia',nom:x.nom,autorizo:J})));if(error)throw error}
+   p.forEach(x=>log.push({dia:perm?null:k,dni:x.dni,nom:x.nom,accion:'autorizo',tipo:perm?'perm':'dia',usuario:J}))}
+  await lg(log);$('an').value='';$('ad1').value='';$('at').value='';show('am','✔ '+p.length+(p.length==1?' persona autorizada.':' personas autorizadas.'),1);vlist()}
+ catch(e){show('am','No se pudo guardar: '+(e.message||'sin conexión'),0)}busy=0};
+async function vlist(){const k=$('vs').value;if(!k)return;const perm=k=='perm';
+ const{data}=perm?await sb.from('permanentes').select('*').eq('activo',true).order('nom'):await sb.from('lista').select('*').eq('dia',k).eq('activo',true).order('nom');
+ const pr=await sb.from('pendientes').select('*').eq('usado',false).eq('tipo',perm?'perm':'dia').order('nom');const pd=(pr.data||[]).filter(x=>perm||x.dia==k).map(x=>({...x,_p:1}));AU=(data||[]).concat(pd);
+ $('al').innerHTML=AU.length?AU.map(x=>`<div class="it"><div class="h"><div style="min-width:0"><b style="display:block">${esc(x.nom||'SIN NOMBRE')}</b><span class="l2">${x._p?'<span class="bd no">SIN DNI</span>':'DNI '+esc(x.dni)} · <span class="au">${x.autorizo?esc(x.autorizo):'F1'}</span></span></div><button class="x" data-d="${esc(x._p?x.id:x.dni)}" data-p="${x._p||''}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">No hay autorizados cargados.</div>'}
+$('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=$('vs').value,perm=k=='perm',x=AU.find(y=>b.dataset.p?y._p&&y.id==b.dataset.d:!y._p&&y.dni==b.dataset.d);if(!x||!confirm('¿Quitar la autorización de '+(x.nom||x.dni)+'?'))return;
+ try{if(x._p){const{error}=await sb.from('pendientes').delete().eq('id',x.id);if(error)throw error;await lg([{dia:perm?null:k,dni:'',nom:x.nom,accion:'quito',tipo:perm?'perm':'dia',usuario:J}]);return vlist()}
+  if(perm)await upx('permanentes',[{dni:x.dni,nom:x.nom||'',fecha:x.fecha||'',activo:false,autorizo:J}],'dni');else await upx('lista',[{dia:k,dni:x.dni,nom:x.nom||'',activo:false,autorizo:J}],'dia,dni');
+  await lg([{dia:perm?null:k,dni:x.dni,nom:x.nom,accion:'quito',tipo:perm?'perm':'dia',usuario:J}]);vlist()}catch(er){alert('No se pudo quitar: '+(er.message||'sin conexión'))}};
+let SO=[],seen=new Set(),ac=null;
+const beep=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)})}catch(e){}};
+const det=x=>[x.tipo,x.act].filter(Boolean).join(' · '),veh=x=>x.pat&&x.pat!='PEATON'?'Vehículo '+esc(x.pat):'A pie';
+async function sols(){if(!J)return;const{data,error}=await sb.from('solicitudes').select('*').eq('dia',today()).eq('estado','pendiente').order('created_at');if(error)return;SO=data||[];
+ SO.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{if(window.Notification&&Notification.permission=='granted')new Notification('F1 · Ingreso en puerta',{body:(x.nom||'Sin nombre')+(det(x)?' · '+det(x):'')+' · DNI '+x.dni+' · '+(x.pat&&x.pat!='PEATON'?'Vehículo '+x.pat:'A pie'),tag:'s'+x.id,requireInteraction:true})}catch(e){}});
+ $('sq').classList.toggle('hide',!SO.length);document.querySelector('[data-t=t0]').innerHTML='<i>📊</i>Panel'+(SO.length?' ('+SO.length+')':'');
+ $('sl').innerHTML=SO.map(x=>`<div class="it"><div class="h"><b>${esc(x.nom||'SIN NOMBRE')}</b><span class="bd no">${when(x.created_at)}</span></div><span class="l2">Ingreso en puerta${det(x)?' · '+esc(det(x)):''}</span><span class="l2">DNI ${esc(x.dni)} · ${veh(x)}</span><div class="row" style="margin-top:10px"><button class="p" data-s="${x.id}" data-r="ok" style="padding:12px;font-size:15px">✔ Autorizar</button><button class="s" data-s="${x.id}" data-r="no">✖ No autorizar</button></div></div>`).join('')}
+$('sl').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;const x=SO.find(y=>y.id==b.dataset.s);if(!x)return;busy=1;const ok=b.dataset.r=='ok';
+ try{if(ok)await upx('lista',[{dia:x.dia,dni:x.dni,nom:x.nom||'SIN NOMBRE',activo:true,autorizo:J}],'dia,dni');
+  const f=v=>sb.from('solicitudes').update(v).eq('id',x.id).eq('estado','pendiente').select();let r=await f({estado:ok?'autorizada':'rechazada',resolvio:J});if(r.error)r=await f({estado:ok?'autorizada':'rechazada'});if(r.error)throw r.error;
+  if(!r.data.length)alert('Este pedido ya fue resuelto o cancelado.');else await lg([{dia:x.dia,dni:x.dni,nom:x.nom,accion:ok?'autorizo':'rechazo',tipo:'dia',usuario:J}]);sols()}catch(er){alert('No se pudo guardar: '+(er.message||'sin conexión'))}busy=0};
+$('ec').onclick=e=>{const b=e.target.closest('button');if(!b)return;est=b.dataset.v;chipsOn($('ec'),est);mov(true)};
+let mt=0;const deb=fn=>()=>{clearTimeout(mt);mt=setTimeout(fn,350)};
+$('mq').oninput=deb(()=>mov(true));$('d1').onchange=$('d2').onchange=()=>mov(true);
+async function mov(reset){if(reset){mp=0;MV=[]}const a=mp*40;let q=sb.from('registros').select('*').order('t',{ascending:false}).range(a,a+39);
+ const d1=$('d1').value,d2=$('d2').value,t=$('mq').value.replace(/[^\w\s]/g,'').trim();
+ if(d1)q=q.gte('dia',d1);if(d2)q=q.lte('dia',d2+'-N');if(est=='in')q=q.eq('sal','');if(est=='out')q=q.neq('sal','');if(t)q=q.or(`nom.ilike.%${t}%,dni.ilike.%${t}%,pat.ilike.%${t}%`);
+ const{data,error}=await q;if(error)return $('ml').innerHTML='<div class="empty">No se pudo cargar. Revisá la conexión.</div>';
+ const rows=data||[];let ev=[];if(rows.length){const r=await sb.from('autorizaciones').select('*').in('dni',[...new Set(rows.map(x=>x.dni))]).order('created_at');ev=r.data||[]}
+ rows.forEach(x=>{const e=ev.filter(v=>(v.tipo=='perm'||v.dia==x.dia)&&new Date(v.created_at).getTime()<=(+x.t||Infinity)+60000);const last=e[e.length-1];x._a=last&&last.accion=='autorizo'?last.usuario:'F1'});
+ MV=reset?rows:MV.concat(rows);$('mm').classList.toggle('hide',rows.length<40);renderMv()}
+function renderMv(){$('ml').innerHTML=MV.length?MV.map(x=>`<div class="it"><div class="h"><b>${esc(x.nom)}</b><span class="bd ${x.sal?'out':'in'}">${x.sal?'SALIÓ':'ADENTRO'}</span></div><span class="l2">DNI ${esc(x.dni)}${x.tipo?' · '+esc(x.tipo):''}${x.act?' · '+esc(x.act):''}${x.pat&&x.pat!='PEATON'?' · '+esc(x.pat):''}</span><span class="l2">${diaTxt(x.dia)} · Ingreso ${esc(x.ing)}${x.sal?' · Salida '+esc(x.sal):''}</span><span class="l2 au">✔ Autorizó: ${esc(x._a)}</span></div>`).join(''):'<div class="empty">No hay movimientos para ese filtro.</div>'}
+$('mm').onclick=()=>{mp++;mov(false)};
+$('hc').onclick=e=>{const b=e.target.closest('button');if(!b)return;hf=b.dataset.v;chipsOn($('hc'),hf);hist()};
+$('hq').oninput=()=>hist();
+async function hist(){const{data}=await sb.from('autorizaciones').select('*').order('created_at',{ascending:false}).limit(300);const q=$('hq').value.trim().toLowerCase();
+ const rows=(data||[]).filter(x=>(!hf||x.accion==hf)&&(!q||[x.nom,x.dni,x.usuario].join(' ').toLowerCase().includes(q)));
+ $('hl').innerHTML=rows.length?rows.map(x=>`<div class="it"><div class="h"><b>${esc(x.nom||'SIN NOMBRE')}</b><span class="bd ${x.accion=='autorizo'?'in':'no'}">${x.accion=='autorizo'?'AUTORIZÓ':x.accion=='rechazo'?'NO AUTORIZÓ':'QUITÓ'}</span></div><span class="l2">${x.dni?'DNI '+esc(x.dni):'Sin DNI'} · ${x.tipo=='perm'?'🏠 Siempre':esc(x.dia?label(x.dia):'')}</span><span class="l2 au">${esc(x.usuario)} · ${when(x.created_at)}</span></div>`).join(''):'<div class="empty">Todavía no hay registros.</div>'}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
