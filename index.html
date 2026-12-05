@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>F1 · Ingresos y egresos</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#000;--card:#0e0e11;--c2:#17171c;--bd:#25252c;--tx:#f5f5f7;--mu:#8b8b97;--gd:#d8b45f;--gd2:#a8843a;--ok:#2ecc8f;--no:#ff5c6c;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.app{max-width:560px;margin:auto;padding:16px 14px 120px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{font-weight:800;font-size:22px;letter-spacing:3px;background:linear-gradient(135deg,#f3dc9a,var(--gd2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.date{color:var(--mu);font-size:13px;text-transform:capitalize}
+.hero{background:linear-gradient(145deg,#1d1d23 0%,#0a0a0c 60%);border:1px solid var(--bd);border-radius:24px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(216,180,95,.25),transparent 70%)}
+.hero small{color:var(--mu);letter-spacing:2px;font-size:11px}
+.hero .n{font-size:56px;font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}
+.hero .s{display:flex;gap:22px;margin-top:10px;font-size:13px;color:var(--mu)}.hero .s b{color:var(--tx);font-size:17px;display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(14,14,17,.97);border:1px solid var(--bd);border-bottom:0;border-radius:22px 22px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+.tabs button{background:transparent;color:var(--mu);border:0;border-radius:13px;padding:10px 0;font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button i{font-style:normal;font-size:19px}.tabs button.on{background:var(--c2);color:var(--gd)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);font-weight:600}
+input,textarea{width:100%;background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:14px;font:inherit;margin-bottom:10px;outline:0}
+input:focus,textarea:focus{border-color:var(--gd)}
+.dni{font-size:30px;text-align:center;letter-spacing:3px;font-weight:300;padding:18px}
+button.p,button.s,button.ok,button.no{width:100%;border:0;border-radius:16px;padding:18px;font:700 17px system-ui;letter-spacing:.5px}
+button.p{background:linear-gradient(135deg,#f3dc9a,var(--gd2));color:#1a1405}
+button.ok{background:var(--ok);color:#00170d}button.no{background:var(--no);color:#2a0007}
+button.s{background:var(--c2);color:var(--tx);border:1px solid var(--bd);padding:14px;font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--c2);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{background:transparent;border:0;color:var(--mu);border-radius:11px;padding:13px;font:600 15px system-ui}.seg button.on{background:var(--bd);color:var(--tx)}
+.msg{border-radius:14px;padding:13px 14px;font-weight:600;margin-bottom:12px}.msg:empty{display:none}.msg.ok{background:rgba(46,204,143,.14);color:var(--ok);border:1px solid var(--ok)}.msg.no{background:rgba(255,92,108,.14);color:var(--no);border:1px solid var(--no)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}.li:last-child{border:0}
+.li .a{width:40px;height:40px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 40px}
+.li .t{flex:1;min-width:0}.li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li span{color:var(--mu);font-size:13px}
+.li button{border:1px solid var(--no);background:transparent;color:var(--no);border-radius:12px;padding:10px 14px;font:700 13px system-ui}
+.mu{color:var(--mu);font-size:13px}.hide{display:none!important}
+.wrap{overflow-x:auto;max-height:420px;overflow-y:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;text-align:left;position:sticky;top:0;background:var(--card)}td,th{border-bottom:1px solid var(--bd);padding:9px 6px;text-align:left}
+.in{color:var(--ok)}.badge{background:rgba(46,204,143,.16);color:var(--ok);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+.stale{border-color:var(--gd)}
+label.l{display:block;font-size:12px;color:var(--mu);margin:2px 2px 6px;letter-spacing:.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{background:var(--c2);color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font:600 14px system-ui}
+.chips button.on{border-color:var(--gd);color:var(--gd);background:#24200f}
+.li .x{display:block}.li .nt{color:var(--gd)}
+.li .a{overflow:hidden}.li .a img{width:100%;height:100%;object-fit:cover}
+.dw{position:relative}.dw input{padding-right:72px}
+.lupa{position:absolute;right:8px;top:9px;width:48px;height:48px;border-radius:14px;border:1px solid var(--gd);background:var(--c2);color:var(--gd);font-size:21px;padding:0}
+.ph{width:100%;max-height:46vh;object-fit:contain;border-radius:14px;background:#000;margin:8px 0;display:block;cursor:zoom-in}
+.pthumb{width:110px;height:110px;object-fit:cover;border-radius:14px;margin:0 0 10px;display:block;cursor:zoom-in}
+.sw i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #888;vertical-align:-2px;margin-right:6px}
+.carc{display:flex;align-items:center;gap:10px;margin:8px 0}.carc svg{flex:0 0 auto}
+#lg{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}.lgc{width:100%;max-width:360px}
+.lo{background:var(--c2);color:var(--mu);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font:600 12px system-ui}
+.plate{display:inline-block;background:#f4f4f4;color:#111;border:3px solid #111;border-top:9px solid #1b4fa8;border-radius:8px;font:800 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;padding:1px 10px}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+#md .sh{background:var(--card);border:1px solid var(--bd);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px}
+#lb{position:fixed;inset:0;background:#000;z-index:60;display:flex;align-items:center;justify-content:center}#lb img{max-width:100%;max-height:100%}
+@media(min-width:900px){#md{align-items:center}#md .sh{border-radius:24px}}
+.note{border:1px solid var(--gd);background:rgba(216,180,95,.1);border-radius:16px;padding:14px;margin-bottom:10px}.note b{display:block;font-size:18px}.note .n2{color:var(--gd);font-size:17px;font-weight:700;white-space:pre-wrap;margin-top:6px}
+#cam{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}#cam video{flex:1;min-height:0;width:100%;object-fit:cover}#cam .g{position:absolute;left:8%;right:8%;top:30%;height:26%;border:2px solid var(--gd);border-radius:16px;pointer-events:none}#cam .b{padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mu);font-size:14px}
+
+.ow{border-color:#3a3320;background:linear-gradient(160deg,#17150d 0%,var(--card) 55%)}
+.owh{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}.owi{flex:0 0 46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#f3dc9a,var(--gd2));display:flex;align-items:center;justify-content:center;font-size:23px}
+.pdni{font-size:24px;letter-spacing:3px;font-weight:300;text-align:center}
+.mas{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}.mas summary{color:var(--gd);font-weight:600;font-size:14px;cursor:pointer;list-style:none}.mas summary::-webkit-details-marker{display:none}.mas summary::before{content:"▸ "}.mas[open] summary::before{content:"▾ "}.mas textarea{margin:0}
+.plh{display:flex;align-items:center;justify-content:space-between}.cnt{background:rgba(216,180,95,.16);color:var(--gd);border-radius:99px;padding:3px 13px;font-weight:700;font-size:15px}
+.po{display:flex;align-items:center;gap:12px;background:var(--c2);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-top:10px}
+.pav{flex:0 0 44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f3dc9a,var(--gd2));color:#1a1405;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+.pt{flex:1;min-width:0}.pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}.pt span{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
+.pq{flex:0 0 40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--no);font-size:16px;padding:0}.pq:active{background:rgba(255,92,108,.14);border-color:var(--no)}
+.pe{text-align:center;padding:26px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
+</style></head><body><div class="app">
+<div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="brand">F1</div><button class="lo" id="lo">Salir</button><span class="mu" id="st"></span></div><div class="date" id="hoy"></div></div>
+<div class="hero"><small>ADENTRO AHORA</small><div class="n" id="k3">0</div><div class="s"><div><b id="k1">0</b>Ingresos</div><div><b id="k2">0</b>Egresos</div><div><b id="k4">0</b>Autorizados</div></div></div>
+
+
+<div id="dia">
+<div class="tabs" id="tabs">
+ <button data-t="t0"><i>📋</i>Lista</button><button data-t="t1" class="on"><i>⬇</i>Ingreso</button><button data-t="t2"><i>⬆</i>Egreso</button><button data-t="t3"><i>🧾</i>Planillas</button><button data-t="t4"><i>🏠</i>Propietarios</button>
+</div>
+
+<section id="t0" class="hide">
+ <div class="card"><h2>Lista de DNI autorizados de hoy</h2>
+  <p class="mu" style="margin-top:0">Subí un Excel o CSV, o pegá una persona por línea: DNI, nombre y apellido.</p>
+  <input type="file" id="lf" accept=".xlsx,.xls,.csv,.txt">
+  <textarea id="lt" rows="4" placeholder="12345678, JUAN PEREZ&#10;23456789, ANA GOMEZ"></textarea>
+  <div class="row"><button class="p" id="lok" style="padding:14px;font-size:15px">Cargar lista</button><button class="s" id="lclr">Vaciar</button></div>
+  <div class="msg" id="lmsg" style="margin-top:12px"></div></div>
+ <div class="card"><h2 id="lcnt">Autorizados</h2><div class="wrap" style="max-height:260px"><table id="ltb"></table></div></div>
+</section>
+
+<section id="t1">
+ <div class="card"><h2>Registrar ingreso</h2>
+  <div class="msg" id="im"></div>
+  <button class="s" id="iscan" style="margin-bottom:10px">📷 Escanear DNI (código de barras o QR)</button>
+  <div class="dw"><input class="dni" id="idni" inputmode="numeric" placeholder="DNI" autocomplete="off"><button type="button" class="lupa hide" id="ilupa" aria-label="Ver perfil">🔍</button></div>
+  <label class="l">Tipo de persona</label>
+  <div class="chips" id="tipo"><button data-v="Obrero" class="on">👷 Obrero</button><button data-v="Visita">🙋 Visita</button><button data-v="Proveedor">🚚 Proveedor</button><button data-v="Otro">➕ Otro</button></div>
+  <input id="iact" placeholder="A qué se dedica / qué viene a hacer (ej: electricista)" autocomplete="off">
+  <textarea id="inot" rows="2" placeholder="Notas (ej: herramientas que ingresa)"></textarea>
+  <div class="seg" id="seg"><button data-m="P" class="on">🚶 Peatonal</button><button data-m="A">🚗 Con auto</button></div>
+  <div id="ivh" class="hide">
+   <input id="ipat" placeholder="PATENTE" autocomplete="off" style="text-transform:uppercase;text-align:center;font-size:24px;letter-spacing:4px">
+   <input type="file" id="iphf" accept="image/*" capture="environment" class="hide">
+   <button type="button" class="s" id="iphb" style="margin-bottom:10px">📷 Foto del auto (opcional)</button>
+   <img id="ipht" class="pthumb zoom hide" alt="Foto del auto">
+   <label class="l" id="icl">Color del auto (si no hay foto)</label>
+   <div class="chips sw" id="icol"></div>
+  </div>
+  <button class="ok" id="igo">INGRESAR</button></div>
+ <div class="card"><h2>Últimos ingresos</h2><div id="irec"></div></div>
+</section>
+
+<section id="t2" class="hide">
+ <div class="card"><h2>Registrar egreso</h2>
+  <div class="msg" id="em"></div>
+  <button class="s" id="escan" style="margin-bottom:10px">📷 Escanear DNI (código de barras o QR)</button>
+  <div class="dw"><input class="dni" id="edni" inputmode="numeric" placeholder="DNI" autocomplete="off"><button type="button" class="lupa hide" id="elupa" aria-label="Ver perfil">🔍</button></div>
+  <div id="epv" class="note hide"></div>
+  <button class="no" id="ego">EGRESAR</button></div>
+ <div class="card"><h2 id="ecnt">Adentro ahora</h2><div id="ein"></div></div>
+</section>
+
+<section id="t3" class="hide">
+ <div class="card hide" id="pv"><h2>Planillas anteriores · se guardan 24 hs</h2><div id="pvl"></div></div>
+ <div class="card"><h2>Planilla del turno</h2>
+  <div class="row" style="margin-bottom:12px"><button class="p" id="dl" style="padding:14px;font-size:15px">⬇ Excel</button><button class="p" id="dp" style="padding:14px;font-size:15px">⬇ PDF</button><button class="s" id="cp">📋 Copiar</button></div>
+  <div class="wrap"><table id="tb"></table></div></div>
+</section>
+
+<section id="t4" class="hide">
+ <div class="card ow">
+  <div class="owh"><div class="owi">🏠</div><div style="align-self:center"><h2 style="margin:0">Cargar propietario</h2></div></div>
+  <label class="l">Nombre y apellido</label>
+  <input id="pnom" placeholder="Ej: JUAN PEREZ" autocomplete="off" style="text-transform:uppercase">
+  <label class="l">DNI</label>
+  <input id="pdni" class="pdni" inputmode="numeric" placeholder="12345678" autocomplete="off">
+  <button class="p" id="pgo" style="padding:16px;font-size:16px">＋ Agregar propietario</button>
+  <div class="msg" id="pmsg" style="margin-top:12px"></div>
+  <details class="mas"><summary>Cargar varios de una vez</summary>
+   <div style="height:8px"></div>
+   <textarea id="ptx" rows="4" placeholder="12345678, JUAN PEREZ&#10;23456789, ANA GOMEZ"></textarea>
+  </details>
+ </div>
+ <div class="card">
+  <div class="plh"><h2 id="pcnt" style="margin:0">Propietarios</h2><span class="cnt" id="pnum">0</span></div>
+  <input id="psq" class="hide" placeholder="🔍 Buscar por nombre o DNI" autocomplete="off" style="margin-top:12px">
+  <div id="pl" style="margin-top:8px"></div>
+ </div>
+</section>
+</div></div>
+<div id="cam" class="hide"><video id="cv" playsinline muted></video><div class="g"></div><div class="b">Apuntá al código de barras (dorso) o al QR del DNI<button class="s" id="cx" style="margin-top:10px">Cancelar</button></div></div>
+<div id="lg"><div class="lgc"><div class="brand" style="text-align:center;font-size:34px">F1</div><p class="mu" style="text-align:center;margin:4px 0 18px">Ingresos y egresos</p>
+<input id="lgu" placeholder="Usuario" autocomplete="username" autocapitalize="none"><input id="lgp" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="msg no" id="lge"></div><button class="p" id="lgb">ENTRAR</button></div></div>
+<div id="md" class="hide"></div>
+<div id="lb" class="hide"><img id="lbi" alt=""></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SH=7;
+const shiftStart=t=>{const x=new Date(t),h=x.getHours();x.setMinutes(0,0,0);if(h>=19)x.setHours(19);else if(h>=7)x.setHours(7);else{x.setDate(x.getDate()-1);x.setHours(19)}return x};
+const sid=x=>x.toLocaleDateString('sv')+(x.getHours()==7?'-D':'-N');
+const today=()=>sid(shiftStart(Date.now()));
+const shiftStartOf=id=>new Date(id.slice(0,10)+'T'+(id.endsWith('D')?'07':'19')+':00:00');
+const prevIds=d=>{const a=shiftStartOf(d).getTime();return[sid(new Date(a-432e5)),sid(new Date(a-864e5))]};
+const shiftLabel=id=>{const a=shiftStartOf(id),b=new Date(a.getTime()+432e5),f=x=>x.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}),h=x=>String(x.getHours()).padStart(2,'0')+':00';return(id.endsWith('D')?'Diurno ':'Nocturno ')+f(a)+' '+h(a)+' a '+f(b)+' '+h(b)};
+const fname=id=>'F1_planilla_'+id.slice(0,10)+(id.endsWith('D')?'_Diurno':'_Nocturno');
+const hist=()=>S.hist||[],histRows=()=>hist().flatMap(h=>h.rows);
+const hora=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const fdate=d=>d.split('-').reverse().join('/');
+const HEAD=['DNI','Nombre y apellido','Tipo','Actividad','Patente','Ingreso','Salida'];
+let S={day:today(),list:{},rows:[],hist:[]},mode='P',tab='t1',tipo='Obrero',lastD='',auto=0,pend=null,busy=0;
+try{const r=localStorage.getItem('f1bank');if(r)S=JSON.parse(r)}catch(e){}
+S.people=S.people||{};S.perm=S.perm||{};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const save=()=>{try{localStorage.setItem('f1bank',JSON.stringify(S))}catch(e){}try{window.SYNC&&SYNC.push()}catch(e){}};
+const msg=(id,t,ok)=>{try{navigator.vibrate&&navigator.vibrate(ok?60:[120,60,120])}catch(e){}const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'no')};
+const inside=d=>S.rows.find(r=>r.dni==d&&!r.sal);
+const PH={db:null,c:new Map(),
+ open(){return new Promise(r=>{try{const q=indexedDB.open('f1photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{PH.db=q.result;r()};q.onerror=()=>r();q.onblocked=()=>r()}catch(e){r()}})},
+ put(id,b){return new Promise(r=>{if(!PH.db)return r(0);try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').put(b,id);t.oncomplete=()=>r(1);t.onerror=()=>r(0);t.onabort=()=>r(0)}catch(e){r(0)}})},
+ get(id){return new Promise(r=>{if(!PH.db)return r(null);try{const q=PH.db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ del(ids){try{if(!PH.db||!ids.length)return;const s=PH.db.transaction('p','readwrite').objectStore('p');ids.forEach(i=>{s.delete(i);const u=PH.c.get(i);if(u){URL.revokeObjectURL(u);PH.c.delete(i)}})}catch(e){}},
+ async url(id){if(PH.c.has(id))return PH.c.get(id);let b=await PH.get(id);if(!b&&window.SYNC){b=await SYNC.down(id);if(b)PH.put(id,b)}if(!b)return '';const u=URL.createObjectURL(b);PH.c.set(id,u);return u}};
+function shrink(file,max=800,q=.72){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
+async function hydrate(root){for(const im of root.querySelectorAll('img[data-ph]')){const id=im.dataset.ph;if(PH.c.has(id)){im.src=PH.c.get(id);im.style.visibility='visible';continue}const u=await PH.url(id);if(u){im.src=u;im.style.visibility='visible'}else im.style.display='none'}}
+const COLS=[['Blanco','#f2f2f2'],['Negro','#1a1a1a'],['Gris','#8a8d91'],['Plateado','#c4c7cc'],['Rojo','#d32f2f'],['Bordó','#7b1e2e'],['Azul','#1e56c8'],['Celeste','#5aa9e6'],['Verde','#2e8b57'],['Amarillo','#f2c230'],['Naranja','#f08a24'],['Marrón','#7a4a2a']];
+let col='';
+function carSvg(n,w=44){const c=(COLS.find(x=>x[0]==n)||[0,'#8a8d91'])[1],h=Math.round(w*.56);return `<svg viewBox="0 0 64 36" width="${w}" height="${h}" role="img" aria-label="Auto ${esc(n)}"><path d="M3 26V19Q3 16 6 15L15 13L23 6Q24 5 26 5H42Q44 5 45 6L52 13L58 15Q61 16 61 19V26Q61 28 59 28H5Q3 28 3 26Z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.3"/><path d="M18 13L25 7H33V13ZM36 7H42L48 13H36Z" fill="#cfe8ff" stroke="#000" stroke-opacity=".4" stroke-width=".8"/><circle cx="16" cy="28" r="5.5" fill="#111" stroke="#888"/><circle cx="48" cy="28" r="5.5" fill="#111" stroke="#888"/><circle cx="16" cy="28" r="2" fill="#999"/><circle cx="48" cy="28" r="2" fill="#999"/></svg>`}
+function setCol(v){col=v||'';$('icol').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c==col))}
+$('icol').innerHTML=COLS.map(x=>`<button type="button" data-c="${x[0]}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('');
+$('icol').querySelectorAll('button').forEach(b=>b.onclick=()=>setCol(col==b.dataset.c?'':b.dataset.c));
+function clearPend(){if(pend)try{URL.revokeObjectURL(pend.url)}catch(e){}pend=null;$('ipht').classList.add('hide');$('ipht').removeAttribute('src');$('iphb').textContent='📷 Foto del auto (opcional)'}
+function dropPh(id){const u=S.rows.concat(histRows()).some(r=>r.ph===id)||Object.values(S.people).some(p=>p.ph===id);if(!u)PH.del([id])}
+$('iphb').onclick=()=>$('iphf').click();
+$('iphf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const b=await shrink(f);clearPend();pend={blob:b,url:URL.createObjectURL(b)};$('ipht').src=pend.url;$('ipht').classList.remove('hide');$('iphb').textContent='📷 Cambiar foto del auto'}catch(x){msg('im','No pude leer la foto. Probá de nuevo.',0)}};
+function openModal(h){const m=$('md');m.innerHTML='<div class="sh">'+h+'</div>';m.classList.remove('hide');m.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeModal);hydrate(m)}
+function closeModal(){$('md').classList.add('hide');$('md').innerHTML=''}
+$('md').onclick=e=>{if(e.target.id=='md')closeModal()};
+document.addEventListener('click',e=>{const im=e.target.closest('img[data-ph],img.zoom');if(im&&im.src&&!im.closest('#lb')){$('lbi').src=im.src;$('lb').classList.remove('hide')}});
+$('lb').onclick=()=>$('lb').classList.add('hide');
+function lupas(){$('ilupa').classList.toggle('hide',num('idni').length<7);$('elupa').classList.toggle('hide',num('edni').length<7)}
+$('ilupa').onclick=()=>perfil(num('idni'));
+$('elupa').onclick=()=>perfil(num('edni'));
+function perfil(d){
+ const prevRows=histRows(),rs=S.rows.concat(prevRows).filter(r=>r.dni==d),last=rs[rs.length-1]||{},p=S.people[d]||{},ins=inside(d);
+ const nom=S.list[d]||(S.perm[d]||{}).nom||last.nom||'',tp=p.tipo||last.tipo||'',act=p.act||last.act||'',nt=(ins&&ins.nt)||p.nt||last.nt||'';
+ const car=ins&&ins.pat!=='PEATON',pat=car?ins.pat:(p.pat||''),ph=car?ins.ph:(p.ph||''),cl=car?(ins.col||''):(p.col||'');
+ openModal(`<h2>Perfil · DNI ${esc(d)}</h2>
+ <div class="note"><b>${esc(nom||'Sin nombre guardado')}</b><span class="mu">${S.list[d]?'✔ Autorizado hoy':S.perm[d]?'✔ Propietario · autorizado siempre':'✖ No está en la lista de hoy'}</span>${tp||act?`<div style="margin-top:6px">${esc(tp+(act?' · '+act:''))}</div>`:''}${ins?`<div style="margin-top:6px;color:var(--ok);font-weight:700">Adentro desde ${esc(ins.ing)}</div>`:''}</div>
+ <h2>Notas</h2>${nt?`<div class="note"><div class="n2" style="margin-top:0">📝 ${esc(nt)}</div></div>`:'<p class="mu" style="margin-top:0">Sin notas guardadas.</p>'}
+ ${pat?`<h2>Auto</h2><div class="note"><span class="plate">${esc(pat)}</span>${ph?`<img class="ph zoom" data-ph="${esc(ph)}" alt="Foto del auto" style="visibility:hidden">`:(cl?`<div class="carc">${carSvg(cl,84)}<span class="mu">Auto ${esc(cl.toLowerCase())}</span></div>`:'')}</div>`:''}
+ ${rs.length?`<h2>Movimientos</h2>`+rs.slice(-6).reverse().map(r=>`<div class="li"><div class="t"><b>${esc(r.ing)} → ${r.sal?esc(r.sal):'ADENTRO'}</b><span>${esc(r.pat)}${prevRows.includes(r)?' · turno anterior':''}</span></div></div>`).join(''):''}
+ <button class="s" data-x style="margin-top:10px">Cerrar</button>`)}
+const num=id=>$(id).value.replace(/\D/g,'');
+function go(t){tab=t;['t0','t1','t2','t3','t4'].forEach(x=>$(x).classList.toggle('hide',x!=t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));render();if(t=='t1')$('idni').focus();if(t=='t2')$('edni').focus()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function parseList(txt){let n=0;String(txt).split(/\r?\n/).forEach(l=>{l=l.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');const m=l.match(/(^|\D)(\d{7,8})(?!\d)/);if(!m)return;const d=m[2];
+ const nom=l.replace(d,' ').replace(/["';,\t|]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();S.list[d]=nom||'SIN NOMBRE';n++});return n}
+$('lok').onclick=()=>{const n=parseList($('lt').value);$('lt').value='';save();render();msg('lmsg',n?'✔ '+n+' DNI cargados':'No encontré ningún DNI. Revisá el formato.',n)};
+$('lf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let txt='';
+ try{if(/\.(xlsx|xls)$/i.test(f.name)){if(!window.XLSX)throw 0;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});txt=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false}).map(r=>r.join(',')).join('\n')}else txt=await f.text()}
+ catch(x){return msg('lmsg','No pude leer el archivo. Probá con CSV o pegá la lista.',0)}
+ const n=parseList(txt);save();render();msg('lmsg',n?'✔ '+n+' DNI cargados desde '+f.name:'No encontré DNI en el archivo.',n)};
+$('lclr').onclick=()=>{if(confirm('¿Vaciar la lista de hoy?')){S.list={};save();render()}};
+function plist(){const k=Object.keys(S.perm),q=($('psq').value||'').trim().toLowerCase();$('pnum').textContent=k.length;$('psq').classList.toggle('hide',k.length<6);
+const ks=k.filter(d=>!q||d.includes(q)||(S.perm[d].nom||'').toLowerCase().includes(q)).sort((a,b)=>(S.perm[a].nom||'~').localeCompare(S.perm[b].nom||'~'));
+$('pl').innerHTML=ks.length?ks.map(d=>{const nm=S.perm[d].nom||'SIN NOMBRE',ini=(nm.trim()[0]||'?').toUpperCase();return `<div class="po"><div class="pav">${esc(ini)}</div><div class="pt"><b>${esc(nm)}</b><span>DNI ${esc(d)}${S.perm[d].f?' · desde '+esc(S.perm[d].f):''}</span></div><button class="pq" data-q="${esc(d)}" aria-label="Quitar propietario">✕</button></div>`}).join(''):`<div class="pe"><div style="font-size:34px">🏠</div><b>${k.length?'Sin resultados':'Todavía no hay propietarios'}</b></div>`}
+$('psq').oninput=plist;
+$('pgo').onclick=()=>{let n=0;const _d=num('pdni'),_n=$('pnom').value.trim();if(_d||_n){if(_d.length<7)return msg('pmsg','Escribí un DNI válido (7 u 8 números).',0);$('ptx').value=(_d+', '+_n+'\n'+$('ptx').value).trim();$('pdni').value='';$('pnom').value=''}const f=new Date().toLocaleDateString('es-AR');$('ptx').value.split(/\r?\n/).forEach(l=>{const m=l.match(/\d{7,9}/);if(!m)return;const d=m[0],nom=l.replace(d,' ').replace(/["';,\t|]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();S.perm[d]={nom:nom||(S.perm[d]||{}).nom||'',f:(S.perm[d]||{}).f||f};n++});if(!n)return msg('pmsg','No encontré ningún DNI.',0);$('ptx').value='';save();render();msg('pmsg','✔ '+n+(n==1?' propietario agregado.':' propietarios agregados.'),1)};
+$('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.q;if(confirm('¿Quitar a '+(S.perm[d].nom||'DNI '+d)+' de los propietarios?')){delete S.perm[d];save();render()}};
+function setMode(m){mode=m;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.m==m));$('ivh').classList.toggle('hide',m!='A')}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);if(mode=='A')$('ipat').focus()});
+async function pick(d){let p=[],s=null;try{p=await SYNC.pend();s=await SYNC.sol(d)}catch(e){}
+ return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px';
+  let tm=0,cid=0,cnm='';const end=v=>{clearInterval(tm);o.remove();res(v)};
+  const card=h=>{o.innerHTML=`<div class="card" style="width:100%;max-width:420px;max-height:86vh;overflow:auto">${h}</div>`};
+  const wv=(id,nm,q)=>{cid=id;cnm=nm;card(`<h2>${esc(nm)} · DNI ${esc(d)}</h2><div class="msg ok" style="margin:0 0 14px">⏳ Esperando que el encargado autorice desde el móvil…</div>`+(q?`<input id="pkq" placeholder="Quién lo autorizó (por teléfono)" autocomplete="off"><button class="p" data-a="go" style="margin-bottom:8px">✔ Autorizar yo</button>`:`<button class="p" data-a="man" style="margin-bottom:8px">Cancelar pedido y autorizar yo</button>`)+`<button class="s" data-a="cn">Cancelar pedido</button>`);
+   clearInterval(tm);tm=setInterval(async()=>{const x=await SYNC.solId(id);if(!x)return;
+    if(x.estado=='autorizada'){clearInterval(tm);card(`<div class="msg ok" style="margin:0">✔ Autorizado por ${esc(x.resolvio||'el encargado')} desde el móvil</div>`);setTimeout(()=>{S.list[d]=nm;save();end(nm)},900)}
+    else if(x.estado=='rechazada'){clearInterval(tm);card(`<div class="msg no" style="margin:0 0 12px">✖ El encargado NO autorizó a ${esc(nm)}.</div><button class="s" data-a="x">Cerrar</button>`)}},2000)};
+  const first=()=>card(`<h2>DNI ${esc(d)} · no está en la lista</h2>`+(s&&s.estado=='rechazada'?`<div class="msg no" style="margin:0 0 12px">✖ El encargado NO autorizó.</div>`:'')
+   +(p.length?`<h2>Autorizados sin DNI</h2>`+p.map((x,i)=>`<button class="s" data-i="${i}" style="margin-bottom:8px;text-align:left"><b>${esc(x.nom)}</b><br><span class="mu">Autorizó ${esc(x.autorizo||'F1')}</span></button>`).join(''):'')
+   +`<h2 style="margin-top:14px">Otra persona</h2><input id="pkn" placeholder="Nombre y apellido" autocomplete="off" style="text-transform:uppercase"><input id="pkq" placeholder="Quién lo autorizó (si ya avisó)" autocomplete="off">`
+   +`<button class="p" data-a="ask" style="margin-bottom:8px">📲 Pedir autorización al encargado</button><button class="s" data-a="me" style="margin-bottom:8px">✔ Autorizar yo (ya avisó el encargado)</button><button class="s" data-a="x">Cancelar</button>`);
+  o.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+   if(b.dataset.i!=null){const x=p[+b.dataset.i];if(!(await SYNC.claim(x,d)))return end('');if(x.tipo=='perm')S.perm[d]={nom:x.nom,f:new Date().toLocaleDateString('es-AR')};else S.list[d]=x.nom;save();return end(x.nom)}
+   if(a=='x')return end('');
+   if(a=='cn'){await SYNC.cancel(cid);return end('')}
+   if(a=='man')return wv(cid,cnm,1);
+   if(a=='go'){const q=($('pkq').value||'').trim();if(!q)return alert('Escribí quién lo autorizó.');await SYNC.cancel(cid);await SYNC.manual(d,cnm,q);S.list[d]=cnm;save();return end(cnm)}
+   const nm=($('pkn').value||'').trim().toUpperCase().replace(/\s+/g,' '),q=($('pkq').value||'').trim();if(!nm)return alert('Escribí el nombre y apellido.');
+   if(a=='ask'){const id=await SYNC.ask(d,nm,{tipo,act:$('iact').value.trim(),pat:mode=='A'?$('ipat').value.toUpperCase().replace(/[^A-Z0-9]/g,''):'PEATON'});if(!id)return alert('No se pudo enviar el pedido. Revisá la conexión.');return wv(id,nm,0)}
+   if(!q)return alert('Escribí quién lo autorizó.');await SYNC.manual(d,nm,q);S.list[d]=nm;save();end(nm)};
+  document.body.appendChild(o);if(s&&s.estado=='pendiente')wv(s.id,s.nom||'',0);else first()})}
+$('igo').onclick=async()=>{if(busy)return;const d=num('idni');if(d.length<7)return msg('im','Escribí el DNI.',0);if(!Object.keys(S.list).length&&!Object.keys(S.perm).length&&!(await SYNC.pend()).length){msg('im','Primero cargá la lista de DNI del día.',0);return go('t0')}
+ let n=S.list[d]||(S.perm[d]?(S.perm[d].nom||'SIN NOMBRE'):'');
+ if(!n)n=await pick(d);
+ if(!n)return msg('im','✖ DNI '+d+' NO AUTORIZADO. No se registró.',0);
+ if(inside(d))return msg('im','⚠ '+n+' ya figura adentro. Registrá primero su egreso.',0);
+ let pat='PEATON';if(mode=='A'){pat=$('ipat').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(pat.length<6)return msg('im','Escribí la patente completa.',0);if(!pend&&!col)return msg('im','Sacale una foto al auto o elegí su color.',0)}
+ busy=1;
+ try{let ph='',warn='';
+  if(mode=='A'&&pend){const pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await PH.put(pid,pend.blob))ph=pid,(S.upq=S.upq||[]).push(pid);else warn=' (la foto no se pudo guardar)'}
+  const r={id:rid(),t:Date.now(),dni:d,nom:n,pat,ph,col:mode=='A'&&!ph?col:'',tipo,act:$('iact').value.trim(),nt:$('inot').value.trim(),ing:hora(),sal:''};S.rows.push(r);
+  const o=S.people[d]||{};S.people[d]={tipo:r.tipo,act:r.act,nt:r.nt,m:mode,pat:mode=='A'?pat:(o.pat||''),ph:mode=='A'?ph:(o.ph||''),col:mode=='A'?col:(o.col||'')};
+  if(mode=='A'&&o.ph&&o.ph!==ph)dropPh(o.ph);
+  save();msg('im','✔ INGRESO · '+n+' · '+tipo+' · '+pat+' · '+r.ing+warn,1);
+  $('idni').value='';$('ipat').value='';$('iact').value='';$('inot').value='';setTipo('Obrero');setMode('P');clearPend();setCol('');lastD='';auto=0;lupas();render();$('idni').focus()}
+ finally{busy=0}};
+function setTipo(v){tipo=v;document.querySelectorAll('#tipo button').forEach(x=>x.classList.toggle('on',x.dataset.v==v))}
+document.querySelectorAll('#tipo button').forEach(b=>b.onclick=()=>{setTipo(b.dataset.v);auto=0});
+$('iact').oninput=()=>{auto=0};$('inot').oninput=()=>{auto=0};
+function prefill(){const d=num('idni');if(d.length<7){lastD='';return}if(d===lastD)return;lastD=d;
+ let p=S.people[d];
+ if(!p){const all=S.rows.concat(histRows());for(let i=all.length-1;i>=0;i--)if(all[i].dni==d){p=all[i];break}}
+ const pt=p&&p.pat&&p.pat!=='PEATON'?p.pat:'';
+ if(p){setTipo(p.tipo||'Obrero');$('iact').value=p.act||'';$('ipat').value=pt;setCol(pt?p.col:'');setMode(p.m||(pt?'A':'P'));auto=1}
+ else if(auto){setTipo('Obrero');$('iact').value='';$('ipat').value='';setCol('');setMode('P');auto=0}}
+$('idni').oninput=()=>{prefill();lupas()};
+function salida(d,id){const r=inside(d);if(!r)return msg(id,'✖ DNI '+d+' no tiene un ingreso registrado.',0);r.sal=hora();save();msg(id,'✔ EGRESO · '+r.nom+' · '+r.sal,1);$('edni').value='';epend='';hideE();render()}
+let epend='';
+function hideE(){$('epv').classList.add('hide');$('ego').textContent='EGRESAR'}
+function egreso(d,id){const r=inside(d);if(!r){epend='';hideE();return msg(id,'✖ DNI '+d+' no tiene un ingreso registrado.',0)}
+ if((r.nt||r.ph||r.col)&&epend!==d){epend=d;$('edni').value=d;$('epv').innerHTML=`<b>${esc(r.nom)}</b><span class="mu">${esc(who(r)||'DNI '+r.dni)}</span>`+(r.pat!=='PEATON'?`<div style="margin-top:8px"><span class="plate">${esc(r.pat)}</span></div>`:'')+(r.ph?`<img class="ph zoom" data-ph="${esc(r.ph)}" alt="Foto del auto" style="visibility:hidden">`:(r.col&&r.pat!=='PEATON'?`<div class="carc">${carSvg(r.col,84)}<span class="mu">Auto ${esc(r.col.toLowerCase())}</span></div>`:''))+(r.nt?`<div class="n2">📝 ${esc(r.nt)}</div>`:'');hydrate($('epv'));$('epv').classList.remove('hide');$('ego').textContent='CONFIRMAR EGRESO';msg(id,'Revisá con qué sale y confirmá.',1);try{$('epv').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}return}
+ salida(d,id)}
+$('ego').onclick=()=>{const d=num('edni');if(d.length<7)return msg('em','Escribí el DNI.',0);egreso(d,'em')};
+$('edni').oninput=()=>{if(epend&&num('edni')!==epend){epend='';hideE()}render()};
+$('idni').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();prefill();$('iact').focus()}};
+$('iact').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();mode=='A'?$('ipat').focus():$('inot').focus()}};
+$('ipat').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('igo').click()}};
+$('edni').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('ego').click()}};
+const arr=r=>[r.dni,r.nom,r.tipo||'',r.act||'',r.pat,r.ing+(r.c?' (turno anterior)':''),r.sal];
+const who=r=>(r.tipo||'')+(r.act?' · '+r.act:'');
+const extra=r=>who(r)?`<span class="x">${esc(who(r))}</span>`:'';
+const nota=r=>r.nt?`<span class="x nt">📝 ${esc(r.nt)}</span>`:'';
+const aoa=()=>[HEAD].concat(S.rows.map(arr));
+function saveFile(name,data,mime){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function download(day,rows){const data=[HEAD].concat(rows.map(arr)),base=fname(day);
+ if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:12},{wch:30},{wch:12},{wch:26},{wch:12},{wch:22},{wch:10}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Planilla');
+  saveFile(base+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+ else saveFile(base+'.csv','\ufeff'+data.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv')}
+function pdf(day,rows){
+ if(!(window.jspdf&&jspdf.jsPDF))return alert('No se pudo cargar el generador de PDF (revisá la conexión). Descargá el Excel.');
+ const d=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),n=rows.length,o=rows.filter(r=>r.sal).length;
+ d.setFillColor(0,0,0);d.rect(0,0,W,72,'F');d.setFont('helvetica','bold');d.setFontSize(20);d.setTextColor(216,180,95);d.text('F1 · Ingresos y egresos',32,34);
+ d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(225);d.text('Turno: '+shiftLabel(day),32,54);
+ d.setTextColor(50);d.text('Ingresos: '+n+'    Egresos: '+o+'    Sin egreso: '+(n-o)+'    Generado: '+new Date().toLocaleString('es-AR'),32,94);
+ d.autoTable({startY:106,head:[HEAD],body:rows.map(r=>{const a=arr(r);a[6]=a[6]||'ADENTRO';return a}),styles:{fontSize:9,cellPadding:5},headStyles:{fillColor:[16,16,20],textColor:[216,180,95]},alternateRowStyles:{fillColor:[246,243,235]},margin:{left:32,right:32,bottom:36},
+  didDrawPage:()=>{d.setFontSize(8);d.setTextColor(120);d.text('Pág. '+d.internal.getNumberOfPages(),W-32,H-18,{align:'right'})}});
+ saveFile(fname(day)+'.pdf',d.output('blob'),'application/pdf')}
+const need=()=>alert('Todavía no hay movimientos.');
+$('dl').onclick=()=>S.rows.length?download(S.day,S.rows):need();
+$('dp').onclick=()=>S.rows.length?pdf(S.day,S.rows):need();
+$('pvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=hist().find(x=>x.day==(b.dataset.x||b.dataset.p));if(h)b.dataset.x?download(h.day,h.rows):pdf(h.day,h.rows)};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(aoa().map(r=>r.join('\t')).join('\n'));alert('Copiado. Pegalo en Excel o Google Sheets.')}catch(e){alert('No se pudo copiar.')}};
+function rotate(){const t=Date.now();
+ if(S.prev){S.hist=hist().concat(S.prev);delete S.prev}
+ const old=hist(),keep=old.filter(h=>t<h.exp);
+ if(keep.length<old.length){const used=new Set(S.rows.concat(keep.flatMap(h=>h.rows)).map(r=>r.ph).concat(Object.values(S.people).map(p=>p.ph)).filter(Boolean));PH.del(old.filter(h=>t>=h.exp).flatMap(h=>h.rows).map(r=>r.ph).filter(p=>p&&!used.has(p)));S.hist=keep;save()}
+ const nd=today();
+ if(S.day!==nd){const ins=S.rows.filter(r=>!r.sal),h=hist().concat(S.rows.length?[{day:S.day,rows:S.rows,exp:shiftStartOf(S.day).getTime()+432e5+864e5}]:[]);
+  S={day:nd,list:{},rows:ins.map(r=>{r.id=r.id||rid();return{id:'c'+nd+r.id,t:r.t||0,dni:r.dni,nom:r.nom,pat:r.pat,ph:r.ph,col:r.col,tipo:r.tipo,act:r.act,nt:r.nt,ing:r.ing,sal:'',c:1}}),hist:h,people:S.people,perm:S.perm,upq:S.upq};save()}}
+function render(){
+ rotate();
+ $('hoy').textContent=(S.day.endsWith('D')?'☀ ':'🌙 ')+shiftLabel(S.day);lupas();plist();
+ $('pv').classList.toggle('hide',!hist().length);
+ $('pvl').innerHTML=hist().slice().reverse().map(h=>`<div style="margin-bottom:12px"><b>${(h.day.endsWith('D')?'☀ ':'🌙 ')+shiftLabel(h.day)}</b><p class="mu" style="margin:2px 0 8px">${h.rows.length} movimientos · disponible hasta ${new Date(h.exp).toLocaleString('es-AR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</p><div class="row"><button class="s" data-x="${h.day}">⬇ Excel</button><button class="s" data-p="${h.day}">⬇ PDF</button></div></div>`).join('');
+ const L=Object.keys(S.list),A=S.rows.filter(r=>!r.sal);
+ $('k1').textContent=S.rows.length;$('k2').textContent=S.rows.length-A.length;$('k3').textContent=A.length;$('k4').textContent=L.length;
+ $('lcnt').textContent=L.length+' autorizados';
+ $('ltb').innerHTML='<tr><th>DNI</th><th>Nombre y apellido</th></tr>'+L.map(d=>`<tr><td>${esc(d)}</td><td>${esc(S.list[d])}</td></tr>`).join('');
+ $('irec').innerHTML=S.rows.slice(-5).reverse().map(r=>`<div class="li"><div class="a">${r.pat=='PEATON'?'🚶':'🚗'}</div><div class="t"><b>${esc(r.nom)}</b><span>DNI ${esc(r.dni)} · ${esc(r.pat)}</span>${extra(r)}</div><span class="in">${esc(r.ing)}</span></div>`).join('')||'<span class="mu">Todavía no hay ingresos.</span>';
+ const q=$('edni').value.replace(/\D/g,''),AF=A.filter(r=>!q||r.dni.includes(q));
+ $('ecnt').textContent='Adentro ahora · '+A.length;
+ $('ein').innerHTML=AF.slice().reverse().map(r=>`<div class="li"><div class="a">${r.ph?`<img data-ph="${esc(r.ph)}" alt="" style="visibility:hidden">`:(r.pat=='PEATON'?'🚶':(r.col?carSvg(r.col,34):'🚗'))}</div><div class="t"><b>${esc(r.nom)}</b><span>DNI ${esc(r.dni)} · ${esc(r.pat)} · desde ${esc(r.ing)}</span>${extra(r)}${nota(r)}</div><button data-d="${esc(r.dni)}">EGRESO</button></div>`).join('')||'<span class="mu">No hay nadie adentro.</span>';
+ $('ein').querySelectorAll('button').forEach(b=>b.onclick=()=>egreso(b.dataset.d,'em'));hydrate($('ein'));
+ $('tb').innerHTML='<tr>'+HEAD.map(h=>`<th>${h}</th>`).join('')+'</tr>'+S.rows.slice().reverse().map(r=>`<tr><td>${esc(r.dni)}</td><td>${esc(r.nom)}</td><td>${esc(r.tipo||'')}</td><td>${esc(r.act||'')}</td><td>${esc(r.pat)}</td><td>${esc(r.ing)}${r.c?' ↩':''}</td><td>${r.sal?esc(r.sal):'<span class="badge">ADENTRO</span>'}</td></tr>`).join('')}
+PH.open();rotate();go(Object.keys(S.list).length||Object.keys(S.perm).length?'t1':'t0');
+let stream=null,scanning=false;
+function parseDNI(t){t=String(t||'');
+ if(t.includes('@')){const c=t.split('@').find((x,i)=>i>=3&&/^\d{7,8}$/.test(x.trim()));if(c)return c.trim()}
+ const u=t.match(/[?&](?:dni|documento|nro_documento)=(\d{7,8})/i);if(u)return u[1];
+ const m=t.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1').match(/(^|\D)(\d{7,8})(?!\d)/);return m?m[2]:''}
+function stopScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').classList.add('hide')}
+$('cx').onclick=stopScan;
+async function scan(cb){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert('La cámara solo funciona con https.');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false})}catch(e){return alert('No se pudo abrir la cámara. Permitila en el navegador.')}
+ const v=$('cv');v.srcObject=stream;try{await v.play()}catch(e){}$('cam').classList.remove('hide');scanning=true;
+ const hit=t=>{const d=parseDNI(t);if(!d)return false;stopScan();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}cb(d);return true};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));let det=null;
+ try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['pdf417','qr_code']})}catch(e){}
+ if(det){while(scanning){try{for(const b of await det.detect(v))if(hit(b.rawValue))return}catch(e){}await wait(120)}}
+ else if(window.ZXing){const Z=ZXing,rd=new Z.MultiFormatReader(),h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.PDF_417,Z.BarcodeFormat.QR_CODE]);h.set(Z.DecodeHintType.TRY_HARDER,true);rd.setHints(h);
+  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  while(scanning){if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);try{const r=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c))));if(hit(r.getText()))return}catch(e){}}await wait(150)}}
+ else{stopScan();alert('Este navegador no puede escanear. Escribí el DNI a mano.')}}
+$('iscan').onclick=()=>scan(d=>{$('idni').value=d;prefill();lupas();$('iact').focus()});
+$('escan').onclick=()=>scan(d=>{$('edni').value=d;lupas();$('ego').click()});
+setInterval(()=>{if(S.day!==today())render()},20000);
+
+</script>
+<script>
+const SUPA_URL='https://mqjfaaotnptonrdperds.supabase.co',SUPA_KEY='sb_publishable_WzEG5gBzBeYDMMMC17nSqg_DEaXbvF_',DOM='@f1.app';
+(function(){
+const lg=$('lg'),ok=/^https:\/\//.test(SUPA_URL)&&!/^PEGAR/.test(SUPA_KEY),sb=ok&&window.supabase?supabase.createClient(SUPA_URL,SUPA_KEY):null;
+let on=0,timer=0,busyP=0,again=0,since={r:'',p:'',l:'',b:''},sday='';const SYN={p:{},l:{},b:{}},PV=new Map();
+const norm=u=>u.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const H=r=>JSON.stringify([r.dni,r.nom,r.pat,r.ph||'',r.col||'',r.tipo||'',r.act||'',r.nt||'',r.ing,r.sal||'',r.c||0]);
+const toDb=(r,dia)=>({id:r.id,dia,t:r.t||0,dni:r.dni,nom:r.nom,pat:r.pat,ph:r.ph||'',col:r.col||'',tipo:r.tipo||'',act:r.act||'',nt:r.nt||'',ing:r.ing,sal:r.sal||'',c:r.c||0});
+const fromDb=x=>{const r={id:x.id,t:+x.t,dni:x.dni,nom:x.nom,pat:x.pat,ph:x.ph,col:x.col,tipo:x.tipo,act:x.act,nt:x.nt,ing:x.ing,sal:x.sal,c:x.c};r._h=H(r);return r};
+const net=v=>{const e=$('st');e.textContent=v?'☁':'⚠ sin conexión';e.style.color=v?'var(--ok)':'var(--no)'};
+const up=async(tb,a,k)=>{for(let i=0;i<a.length;i+=500){const{error}=await sb.from(tb).upsert(a.slice(i,i+500),k?{onConflict:k}:undefined);if(error)throw error}};
+function chk(){if(sday!==S.day){sday=S.day;since.r=since.l='';SYN.l={};PV.clear()}}
+async function pg(tb,f,key){let s=since[key],all=[];
+ for(;;){let q=sb.from(tb).select('*').order('updated_at').limit(1000);q=f(q);if(s)q=q.gte('updated_at',s);const{data,error}=await q;if(error)throw error;all=all.concat(data);if(data.length<1000)break;s=data[data.length-1].updated_at}
+ if(all.length)since[key]=new Date(new Date(all[all.length-1].updated_at).getTime()-5000).toISOString();return all}
+const bv=x=>({nom:x.nom||'',f:x.fecha||''});
+async function lp(){const bs=await pg('permanentes',q=>q,'b');bs.forEach(x=>{if(x.activo){const v=bv(x);S.perm[x.dni]=v;SYN.b[x.dni]=JSON.stringify(v)}else{delete S.perm[x.dni];delete SYN.b[x.dni]}});const ps=await pg('personas',q=>q,'p');ps.forEach(x=>{S.people[x.dni]=x.data;SYN.p[x.dni]=JSON.stringify(x.data)});return ps.length+bs.length}
+function push(){if(!on)return;clearTimeout(timer);timer=setTimeout(doPush,500)}
+async function doPush(){timer=0;if(busyP){again=1;return}busyP=1;chk();
+ try{
+  for(const id of (S.upq||[]).slice()){try{const b=await PH.get(id);if(b){const{error}=await sb.storage.from('fotos').upload(id,b,{contentType:'image/jpeg',upsert:true});if(error)throw error}S.upq=S.upq.filter(x=>x!==id)}catch(e){break}}
+  S.rows.forEach(r=>{if(!r.id)r.id=rid()});
+  const dr=S.rows.filter(r=>r._h!==H(r)),hs=dr.map(H);await up('registros',dr.map(r=>toDb(r,S.day)));dr.forEach((r,i)=>r._h=hs[i]);
+  const pe=Object.keys(S.people).filter(k=>JSON.stringify(S.people[k])!==SYN.p[k]),ps=pe.map(k=>JSON.stringify(S.people[k]));await up('personas',pe.map(k=>({dni:k,data:S.people[k]})));pe.forEach((k,i)=>SYN.p[k]=ps[i]);
+  const be=Object.keys(S.perm).filter(k=>JSON.stringify(S.perm[k])!==SYN.b[k]).map(k=>({dni:k,nom:S.perm[k].nom||'',fecha:S.perm[k].f||'',activo:true})),br=Object.keys(SYN.b).filter(k=>!(k in S.perm)).map(k=>({dni:k,nom:'',fecha:'',activo:false}));
+  await up('permanentes',be.concat(br));be.forEach(x=>SYN.b[x.dni]=JSON.stringify(S.perm[x.dni]));br.forEach(x=>delete SYN.b[x.dni]);
+  const ld=Object.keys(S.list).filter(k=>SYN.l[k]!==S.list[k]).map(k=>({dia:S.day,dni:k,nom:S.list[k],activo:true})),lr=Object.keys(SYN.l).filter(k=>!(k in S.list)).map(k=>({dia:S.day,dni:k,nom:SYN.l[k],activo:false}));
+  await up('lista',ld.concat(lr),'dia,dni');ld.forEach(x=>SYN.l[x.dni]=x.nom);lr.forEach(x=>delete SYN.l[x.dni]);
+  try{localStorage.setItem('f1bank',JSON.stringify(S))}catch(e){}net(1)}
+ catch(e){net(0);setTimeout(push,15000)}
+ busyP=0;if(again){again=0;push()}}
+async function pull(){if(!on||busyP||timer)return;chk();let ch=0;
+ try{const d=S.day;
+  const rs=await pg('registros',q=>q.in('dia',[d].concat(prevIds(d))),'r');
+  if(rs.length){const ix=new Map(S.rows.map((r,i)=>[r.id,i]));rs.forEach(x=>{const r=fromDb(x);if(x.dia==d){const i=ix.get(r.id);if(i==null)ix.set(r.id,S.rows.push(r)-1);else S.rows[i]=r}else{r._d=x.dia;PV.set(r.id,r)}});S.rows.sort((a,b)=>(a.t||0)-(b.t||0));ch=1}
+  if(await lp())ch=1;
+  const ls=await pg('lista',q=>q.eq('dia',d),'l');ls.forEach(x=>{if(x.activo){S.list[x.dni]=x.nom;SYN.l[x.dni]=x.nom}else{delete S.list[x.dni];delete SYN.l[x.dni]}});if(ls.length)ch=1;
+  if(rs.length&&PV.size){const m=new Map(hist().map(h=>[h.day,h])),now=Date.now(),vs=[...PV.values()];prevIds(d).forEach(id=>{const rows=vs.filter(r=>r._d==id).sort((a,b)=>(a.t||0)-(b.t||0)),exp=shiftStartOf(id).getTime()+432e5+864e5;if(rows.length&&now<exp)m.set(id,{day:id,rows,exp})});S.hist=[...m.values()].filter(h=>now<h.exp).sort((a,b)=>a.day<b.day?-1:1)}
+  net(1);if(ch){try{localStorage.setItem('f1bank',JSON.stringify(S))}catch(e){}render()}}
+ catch(e){net(0)}}
+async function down(id){if(!on||!sb)return null;try{const{data,error}=await sb.storage.from('fotos').download(id);return error?null:data}catch(e){return null}}
+async function pend(){if(!on||!sb)return[];try{const{data,error}=await sb.from('pendientes').select('*').eq('usado',false).or('dia.eq.'+S.day+',tipo.eq.perm').order('nom');return error?[]:data||[]}catch(e){return[]}}
+async function claim(p,dni){try{const{data,error}=await sb.from('pendientes').update({dni,usado:true}).eq('id',p.id).eq('usado',false).select();if(error||!data||!data.length)return false;
+ const perm=p.tipo=='perm',row=perm?{dni,nom:p.nom,fecha:new Date().toLocaleDateString('es-AR'),activo:true,autorizo:p.autorizo||''}:{dia:S.day,dni,nom:p.nom,activo:true,autorizo:p.autorizo||''};
+ let r=await sb.from(perm?'permanentes':'lista').upsert(row,perm?undefined:{onConflict:'dia,dni'});if(r.error){delete row.autorizo;r=await sb.from(perm?'permanentes':'lista').upsert(row,perm?undefined:{onConflict:'dia,dni'})}
+ await sb.from('autorizaciones').insert({dia:perm?null:S.day,dni,nom:p.nom,accion:'autorizo',tipo:perm?'perm':'dia',usuario:p.autorizo||''});return true}catch(e){return false}}
+async function ask(d,nom,x){if(!on||!sb)return 0;const row={dia:S.day,dni:d,nom,estado:'pendiente',tipo:x.tipo,act:x.act,pat:x.pat};let r=await sb.from('solicitudes').insert(row).select('id').single();if(r.error){delete row.tipo;delete row.act;delete row.pat;r=await sb.from('solicitudes').insert(row).select('id').single()}return r.error?0:r.data.id}
+async function solId(id){try{const{data}=await sb.from('solicitudes').select('*').eq('id',id).single();return data}catch(e){return null}}
+async function cancel(id){try{await sb.from('solicitudes').update({estado:'cancelada'}).eq('id',id).eq('estado','pendiente')}catch(e){}}
+async function sol(d){if(!on||!sb)return null;try{const{data}=await sb.from('solicitudes').select('*').eq('dia',S.day).eq('dni',d).order('created_at',{ascending:false}).limit(1);return data&&data[0]||null}catch(e){return null}}
+async function manual(d,nom,q){const a='F1 · avisó '+q;try{if(!on||!sb)return;const row={dia:S.day,dni:d,nom,activo:true,autorizo:a};let r=await sb.from('lista').upsert(row,{onConflict:'dia,dni'});if(r.error){delete row.autorizo;await sb.from('lista').upsert(row,{onConflict:'dia,dni'})}await sb.from('autorizaciones').insert({dia:S.day,dni:d,nom,accion:'autorizo',tipo:'dia',usuario:a})}catch(e){}}
+window.SYNC={push,down,pend,claim,ask,sol,solId,cancel,manual};
+const err=t=>{$('lge').textContent=t};
+async function enter(){lg.classList.add('hide');on=1;net(1);try{await lp()}catch(e){}await doPush();pull()}
+async function login(){err('');const u=norm($('lgu').value),p=$('lgp').value;if(!u||!p)return err('Escribí usuario y contraseña.');
+ if(!sb)return err('Sin conexión. Probá de nuevo.');
+ const{error}=await sb.auth.signInWithPassword({email:u+DOM,password:p});
+ if(error)return err(/fetch|network/i.test(error.message)?'Sin conexión. Probá de nuevo.':'Usuario o contraseña incorrectos. ('+error.message+')');
+ $('lgp').value='';enter()}
+$('lgb').onclick=login;$('lgu').onkeydown=e=>{if(e.key=='Enter')$('lgp').focus()};$('lgp').onkeydown=e=>{if(e.key=='Enter')login()};
+$('lo').onclick=async()=>{on=0;try{await sb.auth.signOut()}catch(e){}lg.classList.remove('hide');$('lgp').value=''};
+if(sb)sb.auth.getSession().then(({data})=>{if(data&&data.session)enter()});;
+setInterval(pull,4000);addEventListener('online',()=>{push();pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+})();
+</script>
+</body></html>
